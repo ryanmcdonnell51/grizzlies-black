@@ -159,6 +159,7 @@
   .game.next{border-color:var(--blue)}
   .gdate{flex:0 0 62px;text-align:center}
   .gdate .d{font-family:var(--cond);font-weight:800;font-size:30px;line-height:1}
+  .gdate .d.tbd{font-size:20px;padding-top:5px}
   .gdate .m{color:var(--muted);font-size:13px;text-transform:uppercase;letter-spacing:.08em}
   .gmain{flex:1;min-width:0}
   .gopp{font-family:var(--cond);font-weight:700;font-size:20px;overflow-wrap:break-word;text-transform:uppercase;line-height:1.1}
@@ -733,14 +734,14 @@ var GAMES=[
  {n:2136,d:"2026-12-12",t:"11:00",home:false,opp:"Northstars Red E.H.L.",arena:"Aréna Raymond-Bourque (Glace 2), Saint-Laurent"},
  {n:2154,d:"2026-12-19",t:"16:00",home:true,opp:"White Grizzlies C.H.A.",arena:"Arena Edgar Rouleau (Glace 1), Dorval"},
  {n:2166,d:"2027-01-10",t:"13:00",home:false,opp:"Express Acela Suroit",arena:"Centre Sportif Mercier (Glace 1), Mercier"},
- {n:2176,d:"2027-01-17",t:"15:30",home:false,opp:"Olympique Centre 1 Montréal",arena:"Aréna Mont-Royal (Glace 1), Montréal"},
  {n:2125,d:"2027-01-20",t:"18:30",home:true,opp:"Mustangs Bleu Sud-Ouest",arena:"Aréna Bob-Birnie (Glace 1), Pointe-Claire"},
  {n:2182,d:"2027-01-23",t:"11:00",home:false,opp:"Northstars White E.H.L.",arena:"Aréna Ronald-Caron (Glace 1), Saint-Laurent"},
  {n:2226,d:"2027-02-13",t:"15:30",home:false,opp:"Royal Ouest 1 Montréal",arena:"Centre Sportif Saint-Charles (Glace 1), Montréal"},
  {n:2084,d:"2027-02-14",t:"12:00",home:false,opp:"Express Maglev Suroit",arena:"Centre Multisport Châteauguay (Léo-Crépin), Châteauguay"},
  {n:2198,d:"2027-02-18",t:"19:00",home:true,opp:"Northstars Red E.H.L.",arena:"Arena Edgar Rouleau (Glace 1), Dorval"},
  {n:2233,d:"2027-02-20",t:"10:15",home:true,opp:"Grey Grizzlies C.H.A.",arena:"Centre Civique Dollard-des-Ormeaux (Glace 2), Dollard-des-Ormeaux"},
- {n:2160,d:"2027-02-21",t:"11:30",home:true,opp:"Blue Grizzlies C.H.A.",arena:"Sportplexe Pierrefonds (Glace 1), Pierrefonds"}
+ {n:2160,d:"2027-02-21",t:"11:30",home:true,opp:"Blue Grizzlies C.H.A.",arena:"Sportplexe Pierrefonds (Glace 1), Pierrefonds"},
+ {n:2176,tbd:true,home:false,opp:"Olympique Centre 1 Montréal"}
 ];
 /* Practices from the CHA Grizzlies Retroaction feed (M11 AA Grizzlies Noir),
    pulled Dec 7, 2026. Kept separate from GAMES so the daily refresh can
@@ -750,6 +751,7 @@ var PRACTICES=[
  {d:"2026-12-10",t:"18:30",end:"19:30",arrive:"18:00",arena:"Aréna Bob Birnie 2"},
  {d:"2026-12-17",t:"18:30",end:"19:30",arrive:"18:00",arena:"Aréna Bob Birnie 2"},
  {d:"2026-12-23",t:"17:45",end:"18:45",arena:"Sportsplexe 4 Glaces Pierrefonds, Glace 3"},
+ {d:"2027-01-03",t:"18:00",end:"19:00",arrive:"17:30",arena:"Dollard Civic Centre 1"},
  {d:"2027-01-05",t:"18:30",end:"19:30",arrive:"18:00",arena:"Aréna Kirkland"},
  {d:"2027-01-19",t:"17:00",end:"18:00",arrive:"16:30",arena:"Aréna Kirkland"},
  {d:"2027-01-21",t:"18:30",end:"19:30",arrive:"18:00",arena:"Aréna Bob Birnie 2",shared:true},
@@ -861,6 +863,7 @@ var I18N={
   schedule:"Calendrier",all:"Tous",results:"Résultats",upcoming:"À venir",next:"Prochain",
   allTypes:"Tout",games:"Matchs",practices:"Entraînements",practice:"Entraînement",
   sharedIce:"Glace partagée",arrive:"Arrivée",
+  dateTbd:"Date à déterminer",arenaTbd:"Aréna à déterminer",tbdShort:"À dét.",
   scoring:"Marqueurs",player:"Joueur",pimCol:"PUN",
   specialTeams:"Buts en équipes spéciales",ppgCol:"BAN",shgCol:"BDN",
   goalie:"Gardien",goalieGPFull:"Matchs joués",goalieGAFull:"Buts accordés",
@@ -905,6 +908,7 @@ var I18N={
   schedule:"Schedule",all:"All",results:"Results",upcoming:"Upcoming",next:"Next",
   allTypes:"All",games:"Games",practices:"Practices",practice:"Practice",
   sharedIce:"Shared ice",arrive:"Arrive",
+  dateTbd:"Date TBD",arenaTbd:"Arena TBD",tbdShort:"TBD",
   scoring:"Scoring leaders",player:"Player",pimCol:"PIM",
   specialTeams:"Special Teams Goals",ppgCol:"PPG",shgCol:"SHG",
   goalie:"Goalie",goalieGPFull:"Games played",goalieGAFull:"Goals against",
@@ -939,7 +943,8 @@ var I18N={
 };
 var lang="en", filter="all", typeFilter="all";
 function t(k){return I18N[lang][k]}
-function dt(g){var p=g.d.split("-"),h=g.t.split(":");return new Date(+p[0],+p[1]-1,+p[2],+h[0],+h[1])}
+function dt(g){if(g.tbd)return new Date(9999,0,1);
+  var p=g.d.split("-"),h=g.t.split(":");return new Date(+p[0],+p[1]-1,+p[2],+h[0],+h[1])}
 function fmtWhen(g){return new Intl.DateTimeFormat(lang==="fr"?"fr-CA":"en-CA",
   {weekday:"short",day:"numeric",month:"short",hour:"numeric",minute:"2-digit"}).format(dt(g))}
 function result(g){return g.gf>g.ga?"W":g.gf<g.ga?"L":"T"}
@@ -955,16 +960,20 @@ function gameCard(g,isNext){
     ? '<div class="s '+(r==="W"?"win":r==="L"?"loss":"draw")+'">'+g.gf+"–"+g.ga+'</div><div class="r '+(r==="W"?"win":r==="L"?"loss":"draw")+'">'+
       (lang==="fr"?{W:"V",L:"D",T:"N"}[r]:r)+" · "+t("final")+"</div>"+
       (hasDetails?'<div><span class="preview-pill">'+t("detailsPill")+" ›</span></div>":"")
+    : g.tbd ? ""
     : '<div class="t">'+new Intl.DateTimeFormat(lang==="fr"?"fr-CA":"en-CA",{hour:"numeric",minute:"2-digit"}).format(d)+"</div>"+
       (isNext?'<div class="nexttag">'+t("next")+"</div>":"")+
       (tappablePreview?'<div><span class="preview-pill">'+t("previewPill")+" ›</span></div>":"");
+  var dateBox=g.tbd
+    ? '<div class="d tbd">'+esc(t("tbdShort"))+"</div>"
+    : '<div class="d">'+d.getDate()+'</div><div class="m">'+esc(mon)+"</div>";
   return '<article class="game'+(isNext?" next":"")+(tappable?" clickable":"")+'"'+
     (hasDetails?' data-details="'+g.n+'" role="button" tabindex="0" aria-label="'+esc(t("gameDetails"))+" — "+esc(g.opp)+'"'
       :tappablePreview?' data-preview="1" role="button" tabindex="0" aria-label="'+esc(t("previewTitle"))+" — "+esc(g.opp)+'"':"")+
-    '><div class="gdate"><div class="d">'+d.getDate()+'</div><div class="m">'+esc(mon)+
-    '</div></div><div class="gmain"><div class="gopp">'+esc(g.opp)+'</div><div class="gmeta">'+
+    '><div class="gdate">'+dateBox+
+    '</div><div class="gmain"><div class="gopp">'+esc(g.opp)+'</div><div class="gmeta">'+
     '<span class="badge'+(g.home?" home":"")+'">'+(g.home?t("homeBadge"):t("awayBadge"))+"</span>"+
-    esc(fmtWhen(g))+" · #"+g.n+"<br>"+esc(g.arena)+'</div></div><div class="gres">'+right+"</div></article>";
+    esc(g.tbd?t("dateTbd"):fmtWhen(g))+" · #"+g.n+"<br>"+esc(g.tbd?t("arenaTbd"):g.arena)+'</div></div><div class="gres">'+right+"</div></article>";
 }
 function fmtClock(time,withMeridiem){
   var h=time.split(":"),hh=+h[0];
