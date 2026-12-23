@@ -568,7 +568,7 @@
       </div>
       <h2 data-i18n="specialTeams">Buts en équipes spéciales</h2>
       <table class="tbl" id="special-teams-tbl">
-        <thead><tr><th data-i18n="player">Joueur</th><th data-i18n="ppgCol">BAN</th><th data-i18n="shgCol">BDN</th></tr></thead>
+        <thead><tr><th data-i18n="player">Joueur</th><th data-i18n="ppgCol">BAN</th><th data-i18n="shgCol">BDN</th><th data-i18n="totalCol">Total</th></tr></thead>
         <tbody></tbody>
       </table>
       <h2 data-i18n="pointStreaks">Séries de points</h2>
@@ -869,7 +869,8 @@ var PLAYERS=[
  {name:"Ethan Li (AP)",g:0,a:0,pim:2},{name:"Luca Morelli (AP)",g:0,a:0,pim:0}
 ];
 /* Special teams goals: only players with at least one PP or SH goal
-   are listed; a player is added here when they score their first. */
+   are listed; a player is added here when they score their first.
+   Displayed ranked by total (PPG + SHG), ties sharing a rank. */
 var SPECIAL_TEAMS=[
  {name:"Ashton Goodsell",num:25,ppg:3,shg:0},
  {name:"Pearce Elkaim",num:43,ppg:1,shg:1},
@@ -1075,7 +1076,7 @@ var I18N={
   sharedIce:"Glace partagée",arrive:"Arrivée",
   dateTbd:"Date à déterminer",arenaTbd:"Aréna à déterminer",tbdShort:"À dét.",
   scoring:"Marqueurs",player:"Joueur",pimCol:"PUN",teamTotals:"Total de l'équipe",
-  specialTeams:"Buts en équipes spéciales",ppgCol:"BAN",shgCol:"BDN",
+  specialTeams:"Buts en équipes spéciales",ppgCol:"BAN",shgCol:"BDN",totalCol:"Total",
   goalie:"Gardien",goalieGPFull:"Matchs joués",goalieGAFull:"Buts accordés",
   goalieSO:"BL",shutouts:"Blanchissages",
   goalieStingy:"2 buts ou moins accordés — 8 de ses 15 matchs",
@@ -1129,7 +1130,7 @@ var I18N={
   sharedIce:"Shared ice",arrive:"Arrive",
   dateTbd:"Date TBD",arenaTbd:"Arena TBD",tbdShort:"TBD",
   scoring:"Scoring leaders",player:"Player",pimCol:"PIM",teamTotals:"Team totals",
-  specialTeams:"Special Teams Goals",ppgCol:"PPG",shgCol:"SHG",
+  specialTeams:"Special Teams Goals",ppgCol:"PPG",shgCol:"SHG",totalCol:"Total",
   goalie:"Goalie",goalieGPFull:"Games played",goalieGAFull:"Goals against",
   goalieSO:"SO",shutouts:"Shutouts",
   goalieStingy:"2 goals or fewer allowed — 8 of 15 games",
@@ -1632,10 +1633,14 @@ function render(){
     "<tr class='me'><td><span class='pname'>"+t("teamTotals")+
     "</span></td><td>43</td><td>35</td><td class='pts'>78</td><td>62</td></tr>";
 
-  document.querySelector("#special-teams-tbl tbody").innerHTML=SPECIAL_TEAMS.map(function(p){
-    return "<tr><td><span class='pnum'>#"+p.num+
+  var stRanked=SPECIAL_TEAMS.slice().sort(function(a,b){
+    return (b.ppg+b.shg)-(a.ppg+a.shg)||b.ppg-a.ppg});
+  document.querySelector("#special-teams-tbl tbody").innerHTML=stRanked.map(function(p,i){
+    var total=p.ppg+p.shg;
+    var rank=1+stRanked.filter(function(q){return q.ppg+q.shg>total}).length;
+    return "<tr><td><span class='rank'>"+rank+"</span><span class='pnum'>#"+p.num+
       "</span><span class='pname'>"+esc(p.name)+"</span></td><td>"+p.ppg+
-      "</td><td>"+p.shg+"</td></tr>"}).join("");
+      "</td><td>"+p.shg+"</td><td class='pts'>"+total+"</td></tr>"}).join("");
 
   document.getElementById("point-streaks").innerHTML=
     '<h3 class="streak-head">'+t("streakNow")+"</h3>"+
